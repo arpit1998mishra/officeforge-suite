@@ -1,7 +1,7 @@
 {
   "name": "@officeforge/web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OfficeForge Suite - shared React frontend for the web platform and the desktop app",
   "author": "Arpit Mishra (https://arpitmishra.online)",
   "homepage": "https://arpitmishra.online",

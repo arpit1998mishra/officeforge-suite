@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, FilePlus2, FolderOpen, Layers, LoaderCircle, Save, X } from 'lucide-react';
 import { BRAND } from '@/config/brand';
-import { engineCall } from '@/services/engine';
+import { engineCall, engineConfigured } from '@/services/engine';
 import { runtimeBridge } from '@/services/runtimeBridge';
 import { resolveTheme, useAppStore } from '@/store/useAppStore';
 import { DialogHost } from './Dialogs';
@@ -45,6 +45,7 @@ export default function SpreadsheetStudio() {
         let openAs = fileName;
         if (/\.(xls|ods)$/i.test(fileName)) {
           // Legacy formats are converted to .xlsx by the conversion engine first.
+          if (!engineConfigured) throw new Error(`${fileName}: old .xls and .ods files open in the desktop app (with LibreOffice). Save the file as .xlsx to open it here.`);
           const converted = await engineCall('/convert/to-xlsx', [{ name: fileName, bytes: data }]);
           data = converted.bytes;
           openAs = converted.name;

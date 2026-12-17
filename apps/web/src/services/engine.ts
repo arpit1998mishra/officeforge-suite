@@ -28,7 +28,15 @@ export interface EngineResult extends EngineFile {
 
 const base = () => runtimeBridge.info.conversionEndpoint.replace(/\/$/, '');
 
+/**
+ * Whether this build has a conversion engine to talk to at all. The desktop app
+ * always does (its local sidecar). The website only does when it was built with
+ * VITE_API_URL pointing at a hosted engine; otherwise engine tools are desktop-only.
+ */
+export const engineConfigured = runtimeBridge.isDesktop || !!import.meta.env.VITE_API_URL || import.meta.env.DEV;
+
 export async function engineHealth(signal?: AbortSignal): Promise<EngineHealth | null> {
+  if (!engineConfigured) return null;
   try {
     const res = await fetch(`${base()}/health`, { signal });
     return res.ok ? ((await res.json()) as EngineHealth) : null;
@@ -47,6 +55,7 @@ export async function engineCall(path: string, files: EngineFile[], fields: Reco
     form.append(fileField, new Blob([f.bytes as BlobPart]), f.name);
   }
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  if (!engineConfigured) throw new Error('This needs the OfficeForge desktop app. Download it from the Download page.');
 
   let res: Response;
   try {

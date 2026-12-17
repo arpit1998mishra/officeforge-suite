@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Info, LayoutGrid, Menu, MonitorDown, PanelLeftClose, PanelLeftOpen, Wifi, WifiOff, X } from 'lucide-react';
+import { Info, LayoutGrid, Menu, MonitorDown, Puzzle, PanelLeftClose, PanelLeftOpen, Wifi, WifiOff, X } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { MODULES } from '@/config/tools';
 import { AuthorCredit, Logo, RuntimeBadge, ThemeToggle, useOnline } from '@/components/common';
@@ -107,6 +107,7 @@ export default function WorkspaceLayout() {
           {runtimeBridge.isBrowser && (
             <SidebarLink to="/download" icon={MonitorDown} label="Get the desktop app" collapsed={collapsed} onNavigate={closeMobile} />
           )}
+          <SidebarLink to="/app/addons" icon={Puzzle} label="Add-ons" collapsed={collapsed} onNavigate={closeMobile} />
           <SidebarLink to="/app/about" icon={Info} label="About" collapsed={collapsed} onNavigate={closeMobile} />
         </div>
       </aside>

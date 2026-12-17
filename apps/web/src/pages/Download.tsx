@@ -403,6 +403,19 @@ export default function DownloadPage() {
 
           <section className="border-t border-ink-200 dark:border-ink-800">
             <div className="mx-auto max-w-6xl px-5 py-14">
+              <p className="eyebrow">After installing</p>
+              <h2 className="mt-2 text-3xl font-bold">Optional add-ons</h2>
+              <p className="muted mt-3 max-w-3xl">
+                The app works straight away for spreadsheets, PDF editing and most converters. Word, Excel and
+                PowerPoint conversion needs the free LibreOffice, and OCR for scans needs the free Tesseract.
+                Install them once and the app finds them by itself.
+              </p>
+              <Link to="/setup" className="btn-secondary mt-5">Step-by-step add-on guide</Link>
+            </div>
+          </section>
+
+          <section className="border-t border-ink-200 dark:border-ink-800">
+            <div className="mx-auto max-w-6xl px-5 py-14">
               <p className="eyebrow">Which one should I use?</p>
               <h2 className="mt-2 text-3xl font-bold">Browser mode vs desktop app</h2>
               <div className="mt-8">

@@ -3,7 +3,7 @@
  * Designed and built by Arpit Mishra - https://arpitmishra.online
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Cloud, Cpu, FileArchive, FileDiff, FileImage, FileSpreadsheet, FileText, FileType, Images, LoaderCircle, Minimize2,
   Presentation, ScanText, Wrench, X, type LucideIcon,
@@ -11,7 +11,7 @@ import {
 import { errorMessage } from '@/components/Modal';
 import { formatBytes } from '@/lib/format';
 import type { NamedBytes } from '@/lib/zip';
-import { engineCall, engineHealth, type EngineHealth } from '@/services/engine';
+import { engineCall, engineConfigured, engineHealth, type EngineHealth } from '@/services/engine';
 import { runtimeBridge, type PickedFile } from '@/services/runtimeBridge';
 import { useAppStore } from '@/store/useAppStore';
 import { comparePdfs, imagesToPdf, pagePreview, pdfToHtml, pdfToImages, pdfToText, type PageDiff } from './deviceTools';
@@ -40,6 +40,8 @@ interface ToolDef {
   multiple?: boolean;
   /** 'device' runs in this app; 'engine' needs the conversion engine. */
   runs: 'device' | 'engine';
+  /** Extra program the engine needs for this tool. */
+  needs?: 'libreoffice' | 'tesseract';
   options?: Choice[];
   run(files: NamedBytes[], o: Options, progress: (text: string) => void, health: EngineHealth | null): Promise<Outcome[]>;
 }
@@ -80,19 +82,19 @@ const TOOLS: ToolDef[] = [
     },
   },
   {
-    id: 'office-to-pdf', group: 'To PDF', title: 'Word, Excel, PowerPoint to PDF', icon: FileType, runs: 'engine', multiple: true,
+    id: 'office-to-pdf', group: 'To PDF', title: 'Word, Excel, PowerPoint to PDF', icon: FileType, runs: 'engine', needs: 'libreoffice', multiple: true,
     description: 'Also OpenDocument, RTF and CSV, converted with LibreOffice.',
     accepts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp'],
     run: eachToEngine('/convert/to-pdf'),
   },
   {
-    id: 'text-to-pdf', group: 'To PDF', title: 'HTML, Markdown, text to PDF', icon: FileText, runs: 'engine', multiple: true,
+    id: 'text-to-pdf', group: 'To PDF', title: 'HTML, Markdown, text to PDF', icon: FileText, runs: 'engine', needs: 'libreoffice', multiple: true,
     description: 'Web pages, Markdown notes and plain text files.',
     accepts: ['html', 'htm', 'md', 'txt'],
     run: eachToEngine('/convert/to-pdf'),
   },
   {
-    id: 'pdf-to-word', group: 'From PDF', title: 'PDF to Word', icon: FileText, runs: 'engine', multiple: true,
+    id: 'pdf-to-word', group: 'From PDF', title: 'PDF to Word', icon: FileText, runs: 'engine', needs: 'libreoffice', multiple: true,
     description: 'An editable .docx. Text keeps its position in text frames.',
     accepts: ['pdf'], run: eachToEngine('/convert/pdf-to-docx'),
   },
@@ -102,7 +104,7 @@ const TOOLS: ToolDef[] = [
     accepts: ['pdf'], run: eachToEngine('/convert/pdf-to-xlsx'),
   },
   {
-    id: 'pdf-to-pptx', group: 'From PDF', title: 'PDF to PowerPoint', icon: Presentation, runs: 'engine', multiple: true,
+    id: 'pdf-to-pptx', group: 'From PDF', title: 'PDF to PowerPoint', icon: Presentation, runs: 'engine', needs: 'libreoffice', multiple: true,
     description: 'One slide per page.',
     accepts: ['pdf'], run: eachToEngine('/convert/pdf-to-pptx'),
   },
@@ -128,7 +130,7 @@ const TOOLS: ToolDef[] = [
     },
   },
   {
-    id: 'pdf-to-pdfa', group: 'From PDF', title: 'PDF to PDF/A', icon: FileArchive, runs: 'engine', multiple: true,
+    id: 'pdf-to-pdfa', group: 'From PDF', title: 'PDF to PDF/A', icon: FileArchive, runs: 'engine', needs: 'libreoffice', multiple: true,
     description: 'PDF/A-2b for long-term archiving.',
     accepts: ['pdf'], run: eachToEngine('/convert/pdf-to-pdfa'),
   },
@@ -158,7 +160,7 @@ const TOOLS: ToolDef[] = [
     accepts: ['pdf'], run: eachToEngine('/pdf/repair'),
   },
   {
-    id: 'ocr', group: 'OCR', title: 'OCR scanned PDF or image', icon: ScanText, runs: 'engine', multiple: true,
+    id: 'ocr', group: 'OCR', title: 'OCR scanned PDF or image', icon: ScanText, runs: 'engine', needs: 'tesseract', multiple: true,
     description: 'Make scans searchable, or extract their text or tables.',
     accepts: ['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'bmp', 'webp'],
     options: [{ key: 'output', label: 'Result', initial: 'pdf', choices: [['pdf', 'Searchable PDF'], ['txt', 'Plain text'], ['xlsx', 'Excel (tables)']] }],
@@ -183,7 +185,9 @@ function Runner({ tool, health, initial, back }: { tool: ToolDef; health: Engine
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Outcome[]>([]);
-  const blocked = tool.runs === 'engine' && !health;
+  const desktopOnly = tool.runs === 'engine' && !engineConfigured;
+  const missing = tool.needs && health && (tool.needs === 'libreoffice' ? !health.libreoffice : !health.tesseract) ? tool.needs : null;
+  const blocked = tool.runs === 'engine' && (!health || !!missing);
 
   const add = async () => {
     const picked = await runtimeBridge.openFiles({ multiple: !!tool.multiple, filters: [{ name: tool.title, extensions: tool.accepts }] });
@@ -226,9 +230,24 @@ function Runner({ tool, health, initial, back }: { tool: ToolDef; health: Engine
         </div>
       </div>
 
-      {blocked && <EngineNotice />}
+      {desktopOnly ? (
+        <div className="card mt-6 p-6 text-sm">
+          <p className="text-base font-semibold">This tool is in the desktop app</p>
+          <p className="muted mt-1.5">It runs on your own computer, so your files are never uploaded. Download the free desktop app to use it. The spreadsheet, the PDF editor and the tools marked "On this device" work here in the browser.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/download" className="btn-primary">Download the desktop app</Link>
+            <Link to="/setup" className="btn-secondary">What else it needs</Link>
+          </div>
+        </div>
+      ) : missing ? (
+        <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="font-semibold">{missing === 'libreoffice' ? 'This tool needs LibreOffice' : 'This tool needs Tesseract OCR'}, which was not found on this computer.</p>
+          <p className="mt-1">It is free and takes a few minutes to add.</p>
+          <Link to="/app/addons" className="btn-primary mt-3 !py-2">Show me how to install it</Link>
+        </div>
+      ) : blocked ? <EngineNotice /> : null}
 
-      <section className="card mt-6 space-y-4 p-5 text-sm">
+      {!desktopOnly && <section className="card mt-6 space-y-4 p-5 text-sm">
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={() => void add()}>{files.length && tool.multiple ? 'Add more files' : files.length ? 'Choose another file' : tool.multiple ? 'Choose files' : 'Choose a file'}</button>
           {tool.multiple && runtimeBridge.info.capabilities.batchFolders && <button className="btn-secondary" onClick={() => void addFolder()}>Add a folder</button>}
@@ -291,7 +310,7 @@ function Runner({ tool, health, initial, back }: { tool: ToolDef; health: Engine
             </ul>
           )}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
@@ -440,7 +459,7 @@ export default function ConvertStudio({ only }: { only?: 'OCR' }) {
         <span className="block text-sm font-semibold">{title}</span>
         <span className="muted mt-0.5 block text-xs">{description}</span>
         <span className="muted mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] tracking-wide uppercase">
-          {runs === 'device' ? <><Cpu className="h-3 w-3" /> On this device</> : <><Cloud className="h-3 w-3" /> {runtimeBridge.isDesktop ? 'Local engine' : 'Conversion engine'}</>}
+          {runs === 'device' ? <><Cpu className="h-3 w-3" /> On this device</> : <><Cloud className="h-3 w-3" /> {runtimeBridge.isDesktop ? 'Local engine' : engineConfigured ? 'Conversion engine' : 'Desktop app'}</>}
         </span>
       </span>
     </button>
@@ -452,7 +471,13 @@ export default function ConvertStudio({ only }: { only?: 'OCR' }) {
         <h1 className="text-3xl font-bold">Converters and OCR</h1>
         <p className="muted mt-1.5">{incoming.length ? `Choose what to do with ${incoming[0].name}.` : 'Pick a tool, then choose your files.'}</p>
       </div>
-      {health === null && <EngineNotice />}
+      {health === null && engineConfigured && <EngineNotice />}
+      {!engineConfigured && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+          <span>Tools marked <b>Desktop app</b> run on your own computer. The others work right here in the browser.</span>
+          <Link to="/download" className="btn-primary !py-2">Download the desktop app</Link>
+        </div>
+      )}
       {groups.map((g) => (
         <section key={g}>
           <h2 className="text-lg font-bold">{g}</h2>

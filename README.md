@@ -187,7 +187,11 @@ on Windows 10 and 11). Installers land in `apps/desktop/src-tauri/target/release
 
 In the desktop app the engine runs locally. Office conversions need LibreOffice installed on the
 computer and OCR needs Tesseract; everything else, including the spreadsheet and PDF editors, works
-without them.
+without them. The step-by-step guide is at `/setup` on the website and under Add-ons in the app, where
+it also shows which of the two were found.
+
+The website is built without a hosted engine by default, so engine tools appear there as "Desktop app"
+and link to the download page. Set `VITE_API_URL` at build time only if you host the engine yourself.
 
 ### Releases
 

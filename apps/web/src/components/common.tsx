@@ -142,6 +142,9 @@ export function SiteHeader() {
           <NavLink to="/download" className={navClass}>
             Download
           </NavLink>
+          <NavLink to="/setup" className={({ isActive }) => `${navClass({ isActive })} hidden md:inline-flex`}>
+            Add-ons
+          </NavLink>
           <ThemeToggle />
           <Link to="/app" className="btn-primary ml-1 !py-2">
             Open workspace

@@ -8,9 +8,9 @@ import { runtimeBridge } from '@/services/runtimeBridge';
 
 const BROWSER_POINTS = [
   'Nothing to install; open a tab on any computer',
-  'Viewing and editing run inside your browser',
-  'Heavy Office conversions run on the OfficeForge server',
-  'Up to 100 MB per file for server conversions',
+  'Spreadsheets and PDF editing run inside your browser',
+  'Images to PDF, PDF to images and PDF to text included',
+  'Office conversions, compress and OCR are in the desktop app',
   'Always the latest version',
 ];
 
@@ -18,8 +18,9 @@ const DESKTOP_POINTS = [
   'Works with no internet connection',
   'Files never leave your computer',
   'Native open and save dialogs',
-  'Queue a whole folder for batch processing',
-  'No file-size limit, with native speed',
+  'Every converter, with compress, repair and PDF tables to Excel',
+  'Office conversions and OCR with two free add-ons',
+  'Queue a whole folder; no file-size limit',
   'Updates itself in the background',
 ];
 

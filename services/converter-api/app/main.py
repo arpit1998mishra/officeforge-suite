@@ -32,7 +32,7 @@ from PIL import Image
 APP_NAME = "OfficeForge Suite conversion engine"
 AUTHOR = "Arpit Mishra"
 WEBSITE = "https://arpitmishra.online"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # 0 means no limit (the desktop sidecar sets this).
 MAX_BYTES = int(os.environ.get("OFFICEFORGE_MAX_MB", "100")) * 1024 * 1024

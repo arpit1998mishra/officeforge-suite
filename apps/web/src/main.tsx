@@ -11,9 +11,10 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './index.css';
-import { useThemeSync } from '@/components/common';
 import Landing from '@/pages/Landing';
 import DownloadPage from '@/pages/Download';
+import { AddOnsGuide } from '@/pages/AddOns';
+import { SiteLayout, useThemeSync } from '@/components/common';
 import WorkspaceLayout from '@/pages/workspace/WorkspaceLayout';
 import { AboutPage, ModulePage, WorkspaceHome } from '@/pages/workspace/WorkspacePages';
 import { runtimeBridge } from '@/services/runtimeBridge';
@@ -36,6 +37,7 @@ function App() {
       {/* The installed app opens straight into the workspace. */}
       <Route path="/" element={runtimeBridge.isDesktop ? <Navigate to="/app" replace /> : <Landing />} />
       <Route path="/download" element={<DownloadPage />} />
+      <Route path="/setup" element={<SiteLayout><AddOnsGuide /></SiteLayout>} />
       <Route path="/app" element={<WorkspaceLayout />}>
         <Route index element={<WorkspaceHome />} />
         <Route path="m/spreadsheet" element={<Suspense fallback={<Loading />}><SpreadsheetStudio /></Suspense>} />
@@ -45,6 +47,7 @@ function App() {
         <Route path="m/ocr" element={<Suspense fallback={<Loading />}><ConvertStudio key="ocr" only="OCR" /></Suspense>} />
         <Route path="m/:moduleId" element={<ModulePage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="addons" element={<AddOnsGuide />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

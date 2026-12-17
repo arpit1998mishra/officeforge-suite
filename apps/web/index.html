@@ -8,15 +8,8 @@
     <meta name="author" content="Arpit Mishra - https://arpitmishra.online" />
     <link rel="author" href="https://arpitmishra.online" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script>
-      // Apply the saved theme before first paint so the page never flashes.
-      try {
-        var s = JSON.parse(localStorage.getItem('officeforge.app') || '{}');
-        var t = (s.state && s.state.theme) || 'system';
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.classList.add('dark');
-      } catch (e) {}
-    </script>
+    <!-- Applies the saved theme before first paint. Kept in a file so the content security policy can forbid inline scripts. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

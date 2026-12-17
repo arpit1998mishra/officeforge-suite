@@ -10,6 +10,7 @@ It wraps headless LibreOffice, PyMuPDF, pdfplumber, Tesseract and QPDF.
 """
 from __future__ import annotations
 
+import hmac
 import io
 import os
 import shutil
@@ -24,7 +25,7 @@ import pymupdf
 import pytesseract
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from PIL import Image
@@ -32,7 +33,7 @@ from PIL import Image
 APP_NAME = "OfficeForge Suite conversion engine"
 AUTHOR = "Arpit Mishra"
 WEBSITE = "https://arpitmishra.online"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 # 0 means no limit (the desktop sidecar sets this).
 MAX_BYTES = int(os.environ.get("OFFICEFORGE_MAX_MB", "100")) * 1024 * 1024
@@ -65,6 +66,8 @@ TESSERACT = os.environ.get("OFFICEFORGE_TESSERACT") or find_tool(
 if TESSERACT:
     pytesseract.pytesseract.tesseract_cmd = TESSERACT
 TIMEOUT = int(os.environ.get("OFFICEFORGE_TIMEOUT", "180"))
+# When set (the desktop app sets a fresh random value at every launch), every request must carry it.
+TOKEN = os.environ.get("OFFICEFORGE_TOKEN", "")
 
 app = FastAPI(title=APP_NAME, version=VERSION, description=f"By {AUTHOR} - {WEBSITE}")
 app.add_middleware(
@@ -74,6 +77,22 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["Content-Disposition", "X-OfficeForge-Info"],
 )
+
+
+
+@app.middleware("http")
+async def require_token(request, call_next):
+    """Reject requests that do not carry the launch token.
+
+    Without this, any web page open in the user's browser could post files to the
+    local engine. CORS preflight (OPTIONS) carries no custom headers, so it is let through.
+    """
+    if TOKEN and request.method != "OPTIONS":
+        supplied = request.headers.get("x-officeforge-token", "")
+        if not hmac.compare_digest(supplied, TOKEN):
+            return JSONResponse({"detail": "Missing or wrong engine token"}, status_code=401)
+    return await call_next(request)
+
 
 OFFICE_INPUTS = {".doc", ".docx", ".odt", ".rtf", ".xls", ".xlsx", ".ods", ".csv", ".tsv", ".ppt", ".pptx", ".odp", ".html", ".htm", ".txt", ".md"}
 IMAGE_INPUTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}

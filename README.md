@@ -205,6 +205,10 @@ The workflow builds the Windows `.exe` and `.msi`, macOS `.dmg` (Apple Silicon) 
 regenerates `apps/web/public/releases.json`. The `/download` page also asks GitHub for the latest release
 directly, so new installers appear without redeploying the site.
 
+Security notes: the desktop engine listens on 127.0.0.1 only and requires a random token that the
+shell creates at every launch, so other programs and web pages cannot use it. Both the website and the
+desktop window run under a content security policy that forbids inline and remote scripts.
+
 The installers are not code-signed. Windows SmartScreen and macOS Gatekeeper will warn on first run
 until signing certificates are added to the workflow.
 

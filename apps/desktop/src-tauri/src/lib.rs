@@ -5,6 +5,8 @@
 //! dialogs, file access, updates, and starts the local conversion engine
 //! (the "sidecar") so files are processed on this computer.
 
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
 use std::sync::Mutex;
 
 use tauri::{Manager, RunEvent};
@@ -16,6 +18,28 @@ const ENGINE_PORT: &str = "47600";
 /// The running conversion engine, kept so it can be stopped when the app exits.
 struct Engine(Mutex<Option<CommandChild>>);
 
+/// Secret shared between this window and the engine for one run of the app.
+struct EngineToken(String);
+
+/// 128 bits of randomness from the operating system, as hex.
+/// `RandomState` is seeded by the OS for every instance, so no extra crate is needed.
+fn random_token() -> String {
+    (0..2)
+        .map(|i| {
+            let mut hasher = RandomState::new().build_hasher();
+            hasher.write_u64(i);
+            hasher.write_u32(std::process::id());
+            format!("{:016x}", hasher.finish())
+        })
+        .collect()
+}
+
+/// Lets the window read the token so it can talk to the engine.
+#[tauri::command]
+fn engine_token(token: tauri::State<'_, EngineToken>) -> String {
+    token.0.clone()
+}
+
 fn start_engine(app: &tauri::AppHandle) {
     let command = match app.shell().sidecar("officeforge-engine") {
         Ok(command) => command,
@@ -26,6 +50,7 @@ fn start_engine(app: &tauri::AppHandle) {
     };
     let spawned = command
         .env("OFFICEFORGE_PORT", ENGINE_PORT)
+        .env("OFFICEFORGE_TOKEN", app.state::<EngineToken>().0.clone())
         // No upload limit on the desktop: nothing leaves the machine.
         .env("OFFICEFORGE_MAX_MB", "0")
         .spawn();
@@ -51,6 +76,8 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Engine(Mutex::new(None)))
+        .manage(EngineToken(random_token()))
+        .invoke_handler(tauri::generate_handler![engine_token])
         .setup(|app| {
             start_engine(app.handle());
             Ok(())

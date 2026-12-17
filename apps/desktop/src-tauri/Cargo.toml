@@ -2,7 +2,7 @@
 # Designed and built by Arpit Mishra - https://arpitmishra.online
 [package]
 name = "officeforge-suite"
-version = "0.1.1"
+version = "0.1.2"
 description = "OfficeForge Suite - spreadsheets, PDF editing and file conversion"
 authors = ["Arpit Mishra"]
 homepage = "https://arpitmishra.online"

@@ -1,7 +1,7 @@
 {
   "name": "officeforge-suite",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OfficeForge Suite - spreadsheet studio, PDF editor and file converters for the web and the desktop",
   "author": "Arpit Mishra (https://arpitmishra.online)",
   "homepage": "https://arpitmishra.online",

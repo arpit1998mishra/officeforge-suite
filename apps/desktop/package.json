@@ -1,7 +1,7 @@
 {
   "name": "@officeforge/desktop",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OfficeForge Suite - desktop shell (Tauri v2)",
   "author": "Arpit Mishra (https://arpitmishra.online)",
   "scripts": {

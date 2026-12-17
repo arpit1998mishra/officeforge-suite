@@ -28,6 +28,20 @@ export interface EngineResult extends EngineFile {
 
 const base = () => runtimeBridge.info.conversionEndpoint.replace(/\/$/, '');
 
+let tokenPromise: Promise<string> | null = null;
+
+/** The desktop shell creates a random token at launch; the engine rejects requests without it. */
+function engineToken(): Promise<string> {
+  if (runtimeBridge.info.shell !== 'tauri') return Promise.resolve('');
+  tokenPromise ??= import('@tauri-apps/api/core').then(({ invoke }) => invoke<string>('engine_token')).catch(() => '');
+  return tokenPromise;
+}
+
+async function authHeaders(): Promise<Record<string, string>> {
+  const token = await engineToken();
+  return token ? { 'X-OfficeForge-Token': token } : {};
+}
+
 /**
  * Whether this build has a conversion engine to talk to at all. The desktop app
  * always does (its local sidecar). The website only does when it was built with
@@ -38,7 +52,7 @@ export const engineConfigured = runtimeBridge.isDesktop || !!import.meta.env.VIT
 export async function engineHealth(signal?: AbortSignal): Promise<EngineHealth | null> {
   if (!engineConfigured) return null;
   try {
-    const res = await fetch(`${base()}/health`, { signal });
+    const res = await fetch(`${base()}/health`, { signal, headers: await authHeaders() });
     return res.ok ? ((await res.json()) as EngineHealth) : null;
   } catch {
     return null;
@@ -59,7 +73,7 @@ export async function engineCall(path: string, files: EngineFile[], fields: Reco
 
   let res: Response;
   try {
-    res = await fetch(`${base()}${path}`, { method: 'POST', body: form });
+    res = await fetch(`${base()}${path}`, { method: 'POST', body: form, headers: await authHeaders() });
   } catch {
     throw new Error('The conversion engine could not be reached. Check that it is running, then try again.');
   }

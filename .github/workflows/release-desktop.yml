@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to build, for example v0.1.0
+        description: Release tag to upload the installers to, for example v0.1.0
         required: true
 
 permissions:
@@ -46,9 +46,11 @@ jobs:
             target: x86_64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     steps:
+      # A tag push builds that tag. A manual run builds the branch it was started from
+      # and uploads to the release named in the "tag" box, which is how a fix is rebuilt.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || env.RELEASE_TAG }}
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'

@@ -196,7 +196,7 @@ without them.
    (kept out of git). Its public half is already in `tauri.conf.json`.
 3. Tag a version: `git tag v0.1.0 && git push origin v0.1.0`.
 
-The workflow builds the Windows `.exe` and `.msi`, macOS `.dmg` (Apple Silicon and Intel) and Linux
+The workflow builds the Windows `.exe` and `.msi`, macOS `.dmg` (Apple Silicon) and Linux
 `.AppImage` and `.deb`, publishes them to GitHub Releases with `latest.json` for the auto-updater, then
 regenerates `apps/web/public/releases.json`. The `/download` page also asks GitHub for the latest release
 directly, so new installers appear without redeploying the site.

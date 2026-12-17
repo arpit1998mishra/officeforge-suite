@@ -5,12 +5,12 @@
   "repo": "arpit1998mishra/officeforge-suite",
   "version": "0.1.0",
   "channel": "stable",
-  "publishedAt": null,
+  "publishedAt": "2026-12-17T10:22:56Z",
   "releaseUrl": "https://github.com/arpit1998mishra/officeforge-suite/releases/tag/v0.1.0",
   "notes": [
-    "Unified workspace shell shared by the browser and the desktop app",
-    "Runtime bridge with native file dialogs on desktop and browser fallbacks online",
-    "OS-aware download portal with SHA-256 installer verification"
+    "First desktop release for Windows, macOS (Apple Silicon) and Linux",
+    "Spreadsheet Studio, PDF Studio, converters and OCR in one app",
+    "Works offline; files stay on your computer"
   ],
   "assets": [
     {
@@ -21,8 +21,8 @@
       "label": "Windows 64-bit installer (NSIS)",
       "fileName": "OfficeForge.Suite_0.1.0_x64-setup.exe",
       "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_x64-setup.exe",
-      "size": null,
-      "sha256": null
+      "size": 134456828,
+      "sha256": "258e661089d68673a6ca7a73d892425011a3015c7e848bdb1977e7354bdcb49c"
     },
     {
       "id": "windows-x64-msi",
@@ -32,8 +32,8 @@
       "label": "Windows 64-bit MSI package",
       "fileName": "OfficeForge.Suite_0.1.0_x64_en-US.msi",
       "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_x64_en-US.msi",
-      "size": null,
-      "sha256": null
+      "size": 139071488,
+      "sha256": "ddfbd8d4bf1c7c9f2968dfb4d129b40e9546c15dca036df292c2730f03127f27"
     },
     {
       "id": "macos-arm64-dmg",
@@ -43,19 +43,8 @@
       "label": "macOS Apple Silicon disk image",
       "fileName": "OfficeForge.Suite_0.1.0_aarch64.dmg",
       "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_aarch64.dmg",
-      "size": null,
-      "sha256": null
-    },
-    {
-      "id": "macos-x64-dmg",
-      "os": "macos",
-      "arch": "x64",
-      "format": "dmg",
-      "label": "macOS Intel disk image",
-      "fileName": "OfficeForge.Suite_0.1.0_x64.dmg",
-      "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_x64.dmg",
-      "size": null,
-      "sha256": null
+      "size": 138599834,
+      "sha256": "009af2a47473b2669a3f76de9ae6277b64bde3742f66d3af02b4104b60ca36ed"
     },
     {
       "id": "linux-x64-appimage",
@@ -65,8 +54,8 @@
       "label": "Linux 64-bit AppImage",
       "fileName": "OfficeForge.Suite_0.1.0_amd64.AppImage",
       "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_amd64.AppImage",
-      "size": null,
-      "sha256": null
+      "size": 245004792,
+      "sha256": "8b4bc0b3a573d384f5394243842e44998d3a5c27c46957875204f28143e99e0c"
     },
     {
       "id": "linux-x64-deb",
@@ -76,8 +65,8 @@
       "label": "Debian / Ubuntu package",
       "fileName": "OfficeForge.Suite_0.1.0_amd64.deb",
       "url": "https://github.com/arpit1998mishra/officeforge-suite/releases/download/v0.1.0/OfficeForge.Suite_0.1.0_amd64.deb",
-      "size": null,
-      "sha256": null
+      "size": 166748046,
+      "sha256": "97523d268e6a35c0bfb40ea41ec3fe62c9adfe0f7213466289ad365fc6b67ae4"
     }
   ]
 }

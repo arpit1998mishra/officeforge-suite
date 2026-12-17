@@ -8,7 +8,7 @@ import { Check, CircleAlert, Copy, Download as DownloadIcon, ExternalLink, Hash,
 import { BRAND } from '@/config/brand';
 import { ModeComparison } from '@/components/ModeComparison';
 import { SiteLayout } from '@/components/common';
-import { detectPlatform, isDesktopOS, type Platform } from '@/lib/detectOS';
+import { detectPlatform, type Platform } from '@/lib/detectOS';
 import { formatBytes, formatDate } from '@/lib/format';
 import {
   isPublished,
@@ -195,7 +195,10 @@ export default function DownloadPage() {
     return () => ctrl.abort();
   }, []);
 
-  const primary = manifest && platform ? pickPrimary(manifest, platform) : null;
+  const picked = manifest && platform ? pickPrimary(manifest, platform) : null;
+  // Never offer an installer built for a different processor (for example Apple Silicon to an Intel Mac).
+  const wrongChip = !!picked && !!platform && platform.archConfident && picked.arch !== platform.arch && !(platform.os === 'windows' && picked.arch === 'x64');
+  const primary = wrongChip ? null : picked;
   const alternates = manifest && primary ? pickAlternates(manifest, primary) : [];
   const pending = manifest ? manifest.assets.filter((a) => !isPublished(a)).length : 0;
 
@@ -258,8 +261,8 @@ export default function DownloadPage() {
                   )}
                   {platform.os === 'macos' && !platform.archConfident && (
                     <p className="muted mt-3 text-sm">
-                      Your browser hides the processor type. Macs from late 2020 onward use Apple Silicon; pick
-                      Intel below for an older Mac.
+                      Your browser hides the processor type. This installer is for Macs with Apple Silicon (late 2020
+                      onward). On an older Intel Mac, use the online workspace instead.
                     </p>
                   )}
                   {platform.os === 'linux' && platform.arch === 'arm64' && (
@@ -288,7 +291,7 @@ export default function DownloadPage() {
               ) : (
                 <>
                   <p className="text-lg font-semibold">
-                    {isDesktopOS(platform.os) ? 'No installer found for your system' : `The desktop app is not available for ${platform.label}`}
+                    {`The desktop app is not available for ${platform.label}`}
                   </p>
                   <p className="muted mt-1.5 text-sm">
                     The online workspace runs in your browser on this device. Desktop installers are listed below.

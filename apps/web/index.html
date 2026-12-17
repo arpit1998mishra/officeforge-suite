@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OfficeForge Suite - Spreadsheets, PDF editing and file conversion</title>
+    <meta name="description" content="OfficeForge Suite: an Excel-style spreadsheet studio, a full PDF editor and universal file converters. Use it online or download the desktop app." />
+    <meta name="author" content="Arpit Mishra - https://arpitmishra.online" />
+    <link rel="author" href="https://arpitmishra.online" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes.
+      try {
+        var s = JSON.parse(localStorage.getItem('officeforge.app') || '{}');
+        var t = (s.state && s.state.theme) || 'system';
+        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

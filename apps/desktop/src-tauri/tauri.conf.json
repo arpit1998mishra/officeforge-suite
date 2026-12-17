@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OfficeForge Suite",
+  "version": "0.1.0",
+  "identifier": "online.arpitmishra.officeforge",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev -w @officeforge/web",
+    "beforeBuildCommand": "npm run build -w @officeforge/web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "OfficeForge Suite",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 620,
+        "center": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "appimage", "deb"],
+    "createUpdaterArtifacts": true,
+    "publisher": "Arpit Mishra",
+    "homepage": "https://arpitmishra.online",
+    "copyright": "Copyright (c) Arpit Mishra - arpitmishra.online",
+    "category": "Productivity",
+    "shortDescription": "Spreadsheets, PDF editing and file conversion",
+    "longDescription": "OfficeForge Suite: an Excel-style spreadsheet studio, a PDF editor and universal file converters that work offline. Designed and built by Arpit Mishra (arpitmishra.online).",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "externalBin": ["binaries/officeforge-engine"],
+    "windows": {
+      "nsis": { "installMode": "currentUser" }
+    },
+    "linux": {
+      "deb": { "depends": [] }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2NERFNzc4M0RCNkFFMkQKUldRdHJyWTllT2ROcGtmV3JtSzBOcDEyYkhiekFNOUZZdTQ3UUhXejdVbnh5YjB6bmRQUXl0KzgK",
+      "endpoints": ["https://github.com/arpit1998mishra/officeforge-suite/releases/latest/download/latest.json"]
+    }
+  }
+}

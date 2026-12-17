@@ -1,0 +1,15 @@
+# Response headers for OfficeForge Suite on Cloudflare Pages (office.arpitmishra.online).
+# Cloudflare reads this file when you deploy. It is not published as a page.
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/releases.json
+  Cache-Control: no-cache

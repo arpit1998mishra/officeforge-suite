@@ -1,0 +1,79 @@
+/* OfficeForge Suite - by Arpit Mishra (https://arpitmishra.online) */
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Ember: the forge accent */
+  --color-ember-50: #fff4ed;
+  --color-ember-100: #ffe6d4;
+  --color-ember-200: #ffc9a8;
+  --color-ember-300: #ffa371;
+  --color-ember-400: #ff7238;
+  --color-ember-500: #fe4f11;
+  --color-ember-600: #e23a06;
+  --color-ember-700: #c62308;
+  --color-ember-800: #9d1f0f;
+  --color-ember-900: #7e1d10;
+
+  /* Ink: warm graphite neutrals */
+  --color-ink-50: #f7f6f3;
+  --color-ink-100: #eceae5;
+  --color-ink-200: #dbd8d0;
+  --color-ink-300: #bdb9af;
+  --color-ink-400: #948f84;
+  --color-ink-500: #6f6a60;
+  --color-ink-600: #55514a;
+  --color-ink-700: #3d3a35;
+  --color-ink-800: #282623;
+  --color-ink-900: #1a1917;
+  --color-ink-950: #100f0e;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink-50 text-ink-900 antialiased dark:bg-ink-950 dark:text-ink-100;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ember-500;
+  }
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+}
+@utility btn-primary {
+  @apply btn bg-ember-600 text-white hover:bg-ember-700 dark:bg-ember-500 dark:text-ink-950 dark:hover:bg-ember-400;
+}
+@utility btn-secondary {
+  @apply btn border border-ink-300 bg-white text-ink-900 hover:bg-ink-100 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100 dark:hover:bg-ink-800;
+}
+@utility btn-ghost {
+  @apply btn px-3 py-2 font-medium text-ink-600 hover:bg-ink-200/60 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-white;
+}
+@utility card {
+  @apply rounded-xl border border-ink-200 bg-white dark:border-ink-800 dark:bg-ink-900;
+}
+@utility eyebrow {
+  @apply font-mono text-xs tracking-widest text-ember-700 uppercase dark:text-ember-400;
+}
+@utility muted {
+  @apply text-ink-600 dark:text-ink-400;
+}

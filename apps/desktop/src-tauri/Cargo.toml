@@ -1,0 +1,33 @@
+# OfficeForge Suite - desktop shell
+# Designed and built by Arpit Mishra - https://arpitmishra.online
+[package]
+name = "officeforge-suite"
+version = "0.1.0"
+description = "OfficeForge Suite - spreadsheets, PDF editing and file conversion"
+authors = ["Arpit Mishra"]
+homepage = "https://arpitmishra.online"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "officeforge_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-shell = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

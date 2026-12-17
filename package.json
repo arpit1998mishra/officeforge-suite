@@ -1,0 +1,22 @@
+{
+  "name": "officeforge-suite",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OfficeForge Suite - spreadsheet studio, PDF editor and file converters for the web and the desktop",
+  "author": "Arpit Mishra (https://arpitmishra.online)",
+  "homepage": "https://arpitmishra.online",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @officeforge/web",
+    "build": "npm run build -w @officeforge/web",
+    "preview": "npm run preview -w @officeforge/web",
+    "typecheck": "npm run typecheck -w @officeforge/web",
+    "deploy": "npm run build && npx --yes wrangler@4 pages deploy apps/web/dist --project-name=officeforge",
+    "engine:dev": "cd services/converter-api && python -m uvicorn app.main:app --port 8000 --reload",
+    "engine:build": "node scripts/build-engine.mjs",
+    "desktop:dev": "npm run dev -w @officeforge/desktop",
+    "desktop:build": "npm run engine:build && npm run build -w @officeforge/desktop"
+  }
+}
